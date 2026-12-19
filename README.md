@@ -1,6 +1,12 @@
-# Turkey Cargo PHP 8.2+ — DHL eCommerce (MNG Kargo) & Yurtiçi Kargo API
+# Turkey Cargo PHP 8.2+ SDK — DHL (MNG), Yurtiçi, Aras, Sürat & HepsiJET API
 
-Zero-dependency, strict-typed **PHP 8.2+** SDK & ready-to-run examples for **DHL eCommerce (MNG Kargo) API** (REST + SOAP) and **Yurtiçi Kargo KOPS Web Services (SOAP)**.
+Zero-dependency, strict-typed **PHP 8.2+** SDK & runnable examples for Turkey’s 5 major cargo APIs under a single `CarrierDriverInterface`:
+
+- **DHL eCommerce (MNG Kargo) API** — REST (ApiZone JWT + CBS + ZPL Barcode) & Legacy SOAP
+- **Yurtiçi Kargo API** — KOPS Web Services SOAP (`createShipment`, `queryShipment`, `cancelShipment`)
+- **Aras Kargo API** — SOAP (`SetOrder`, `GetQueryJSON`, `CancelDispatch`)
+- **Sürat Kargo API** — SOAP (`GonderiyiKargoyaGonderYeni`, `WebSiparisKodu`, `GonderiIptal`)
+- **HepsiJET API** — REST (`X-Auth-Token`, `sendDeliveryOrderEnhanced`, ZPL Barcode, Tracking & Cancel)
 
 No bloated frameworks, no external Composer packages required — just clean PSR-4 PHP (`ext-curl`, `ext-simplexml`, `ext-dom`, `ext-mbstring`).
 
@@ -8,16 +14,20 @@ No bloated frameworks, no external Composer packages required — just clean PSR
 
 ## Supported Carriers & Capabilities
 
-| Carrier | Protocol | Auth | Create Shipment | ZPL Barcode | Track | Cancel |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| **DHL eCommerce (MNG Kargo)** | REST (ApiZone) | JWT Token + `X-IBM-Client-Id/Secret` | Yes | Yes | Yes | Yes |
-| **DHL eCommerce (MNG Kargo)** | SOAP (`musterikargosiparis.asmx`) | Customer Number + Password | Yes | — | Yes | Yes |
-| **Yurtiçi Kargo** | SOAP (`ShippingOrderDispatcherServices`) | `wsUserName` + `wsPassword` | Yes | — | Yes | Yes |
+| Carrier | Protocol | Auth | Create | ZPL Barcode | Track | Cancel | Example |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **DHL eCommerce (MNG)** | REST (ApiZone) | JWT + `X-IBM-Client-Id/Secret` | Yes | Yes | Yes | Yes | [`dhl-mng-example.php`](./examples/dhl-mng-example.php) |
+| **DHL eCommerce (MNG)** | SOAP | Customer Number + Password | Yes | — | Yes | Yes | [`dhl-mng-example.php`](./examples/dhl-mng-example.php) |
+| **Yurtiçi Kargo** | SOAP (KOPS) | `wsUserName` + `wsPassword` | Yes | — | Yes | Yes | [`yurtici-example.php`](./examples/yurtici-example.php) |
+| **Aras Kargo** | SOAP | Username + Password + Customer Code | Yes | — | Yes | Yes | [`aras-example.php`](./examples/aras-example.php) |
+| **Sürat Kargo** | SOAP | Username + Password | Yes | — | Yes | Yes | [`surat-example.php`](./examples/surat-example.php) |
+| **HepsiJET** | REST | `X-Auth-Token` (Basic Auth login) | Yes | Yes | Yes | Yes | [`hepsijet-example.php`](./examples/hepsijet-example.php) |
 
 ### Built-in Production Features
+- **Unified Interface (`CarrierDriverInterface`):** Swap carriers without rewriting your order pipeline (`createShipment`, `getLabel`, `trackShipment`, `cancelShipment`, `testConnection`).
 - **Zero external dependencies:** Works with Composer PSR-4 or standalone `require 'autoload.php';`.
-- **Automatic JWT & CBS caching (DHL/MNG):** Caches JWT tokens with expiry margin and caches MNG CBS city/district lookups for 24 hours.
-- **Turkish normalization (`TurkishNormalizer`):** Handles `İ/ı/Ş/ş/Ğ/ğ/Ç/ç/Ö/ö/Ü/ü` folding, 10-digit GSM phone normalization (`5XXXXXXXXX`), and Turkish date parsing.
+- **Automatic Token & CBS Caching:** Caches JWT / `X-Auth-Token` credentials with expiry margin and caches DHL/MNG CBS city/district lists for 24 hours.
+- **Turkish Normalization (`TurkishNormalizer`):** Handles `İ/ı/Ş/ş/Ğ/ğ/Ç/ç/Ö/ö/Ü/ü` folding, 10-digit GSM phone normalization (`5XXXXXXXXX`), and Turkish date parsing.
 - **Hardened HTTP & XML:** Built-in SSRF public-URL guard, strict SSL verification, `LIBXML_NONET` XML parsing, and automatic secret redaction (`HttpClient::redactPayload()`) in exception payloads.
 
 ---
@@ -31,7 +41,6 @@ No bloated frameworks, no external Composer packages required — just clean PSR
 
 ## Quick Start
 
-### 1. Clone or Require
 ```bash
 git clone https://github.com/meyiLNET/turkey-cargo-php.git
 cd turkey-cargo-php
@@ -43,14 +52,14 @@ Or include directly without Composer:
 require __DIR__ . '/autoload.php';
 ```
 
-### 2. DHL eCommerce / MNG Kargo API Example (REST & SOAP)
+### Example: DHL eCommerce (MNG Kargo) REST API
 ```php
 use MeyiLNET\TurkeyCargo\Drivers\DhlMngDriver;
 use MeyiLNET\TurkeyCargo\Dto\{AddressDto, ParcelDto, ShipmentRequest};
 
 $driver = new DhlMngDriver([
     'environment'     => 'sandbox', // 'sandbox' | 'production'
-    'api_mode'        => 'rest',    // 'rest' (ApiZone JWT + ZPL) | 'soap'
+    'api_mode'        => 'rest',    // 'rest' | 'soap'
     'customer_number' => 'YOUR_CUSTOMER_NUMBER',
     'password'        => 'YOUR_PASSWORD',
     'client_id'       => 'YOUR_IBM_CLIENT_ID',
@@ -69,55 +78,19 @@ $result = $driver->createShipment(new ShipmentRequest(
 $label = $driver->getLabel('REF-1001', $result->carrierShipmentId);
 ```
 
-See full runnable script: [`examples/dhl-mng-example.php`](./examples/dhl-mng-example.php)
-
----
-
-### 3. Yurtiçi Kargo KOPS SOAP API Example
-```php
-use MeyiLNET\TurkeyCargo\Drivers\YurticiDriver;
-use MeyiLNET\TurkeyCargo\Dto\{AddressDto, ParcelDto, ShipmentRequest};
-
-$driver = new YurticiDriver([
-    'environment'   => 'sandbox', // 'sandbox' | 'production'
-    'ws_user_name'  => 'YOUR_WS_USERNAME',
-    'ws_password'   => 'YOUR_WS_PASSWORD',
-    'user_language' => 'TR',
-]);
-
-$result = $driver->createShipment(new ShipmentRequest(
-    orderId: 2001,
-    orderNumber: 'ORD-2001',
-    referenceId: 'YK-2001',
-    sender: new AddressDto(fullName: 'Store Name', phone: '5550000000', city: 'Eskişehir', district: 'Tepebaşı', addressLine: 'Örnek Mah. No:1'),
-    receiver: new AddressDto(fullName: 'Ayşe Demir', phone: '5559998877', city: 'Ankara', district: 'Çankaya', addressLine: 'Kızılay Mah. No:25'),
-    parcel: new ParcelDto(pieceCount: 1, desi: 1.0, weightKg: 1.0, content: 'Sipariş'),
-));
-
-$tracking = $driver->trackShipment((string) $result->trackingNumber, 'YK-2001');
-```
-
-See full runnable script: [`examples/yurtici-example.php`](./examples/yurtici-example.php)
-
----
-
-## Official API Endpoints Used
-
-- **DHL eCommerce / MNG Kargo REST:**
-  - Sandbox: `https://testapi.mngkargo.com.tr`
-  - Production: `https://api.mngkargo.com.tr`
-- **DHL eCommerce / MNG Kargo SOAP:**
-  - Sandbox: `https://service.mngkargo.com.tr/tservis/musterikargosiparis.asmx`
-  - Production: `https://service.mngkargo.com.tr/musterikargosiparis/musterikargosiparis.asmx`
-- **Yurtiçi Kargo KOPS SOAP:**
-  - Sandbox: `http://testwebservices.yurticikargo.com:9090/KOPSWebServices/ShippingOrderDispatcherServices`
-  - Production: `https://ws.yurticikargo.com/KOPSWebServices/ShippingOrderDispatcherServices`
+### Switching to Yurtiçi, Aras, Sürat, or HepsiJET
+Every driver implements the same `CarrierDriverInterface` and accepts the same `ShipmentRequest` DTO:
+- [`examples/dhl-mng-example.php`](./examples/dhl-mng-example.php)
+- [`examples/yurtici-example.php`](./examples/yurtici-example.php)
+- [`examples/aras-example.php`](./examples/aras-example.php)
+- [`examples/surat-example.php`](./examples/surat-example.php)
+- [`examples/hepsijet-example.php`](./examples/hepsijet-example.php)
 
 ---
 
 ## Türkçe Özet
 
-Bu repo, Türkiye’deki e-ticaret projeleri için **DHL eCommerce (MNG Kargo) API** (hem yeni REST ApiZone/JWT/ZPL barkod hem eski SOAP servisi) ve **Yurtiçi Kargo KOPS SOAP API** entegrasyonlarını **bağımlılıksız, strict PHP 8.2+** ile sunar. Gönderi oluşturma, ZPL barkod alma, kargo takip ve iptal işlemlerini tek bir `CarrierDriverInterface` arayüzü altında çalıştırabilirsiniz.
+Bu repo, Türkiye’deki e-ticaret ve yazılım projeleri için **DHL eCommerce (MNG Kargo) API**, **Yurtiçi Kargo API**, **Aras Kargo API**, **Sürat Kargo API** ve **HepsiJET API** entegrasyonlarını **harici bağımlılık olmadan, strict PHP 8.2+** ile tek bir `CarrierDriverInterface` arayüzü altında sunar. Gönderi oluşturma, ZPL barkod alma, kargo takip ve iptal işlemlerini doğrudan kullanabilirsiniz.
 
 ---
 
