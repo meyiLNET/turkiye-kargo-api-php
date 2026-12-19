@@ -1,0 +1,36 @@
+{
+    "name": "meyilnet/turkey-cargo-php",
+    "description": "Zero-dependency PHP 8.2+ SDK and examples for DHL eCommerce (MNG Kargo) REST/SOAP API and Yurtiçi Kargo KOPS SOAP API.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "php",
+        "dhl-kargo",
+        "mng-kargo",
+        "yurtici-kargo",
+        "kargo-api",
+        "kargo-entegrasyonu",
+        "shipping",
+        "turkey",
+        "soap",
+        "rest"
+    ],
+    "authors": [
+        {
+            "name": "Mert YILDIZ",
+            "homepage": "https://meyil.net"
+        }
+    ],
+    "require": {
+        "php": ">=8.2",
+        "ext-curl": "*",
+        "ext-dom": "*",
+        "ext-mbstring": "*",
+        "ext-simplexml": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "MeyiLNET\\TurkeyCargo\\": "src/"
+        }
+    }
+}
