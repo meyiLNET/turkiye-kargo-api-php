@@ -44,8 +44,8 @@ Framework veya harici Composer paketi gerektirmez. Yalnızca standart PHP 8.2+ e
 ## Hızlı Başlangıç
 
 ```bash
-git clone https://github.com/meyiLNET/turkey-cargo-php.git
-cd turkey-cargo-php
+git clone https://github.com/meyiLNET/turkiye-kargo-api-php.git
+cd turkiye-kargo-api-php
 cp .env.example .env
 ```
 

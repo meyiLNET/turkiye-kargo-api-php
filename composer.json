@@ -1,5 +1,5 @@
 {
-    "name": "meyilnet/turkey-cargo-php",
+    "name": "meyilnet/turkiye-kargo-api-php",
     "description": "Zero-dependency PHP 8.2+ SDK and examples for Turkey's major cargo APIs: DHL eCommerce (MNG Kargo), Yurtiçi Kargo, Aras Kargo, Sürat Kargo, and HepsiJET.",
     "type": "library",
     "license": "MIT",

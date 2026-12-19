@@ -37,8 +37,8 @@ No bloated frameworks, no external Composer packages required — just clean PSR
 ## Quick Start
 
 ```bash
-git clone https://github.com/meyiLNET/turkey-cargo-php.git
-cd turkey-cargo-php
+git clone https://github.com/meyiLNET/turkiye-kargo-api-php.git
+cd turkiye-kargo-api-php
 cp .env.example .env
 ```
 
